@@ -52,10 +52,10 @@ footer{text-align:center;padding:26px;color:#777}.hidden{display:none!important}
   <div class="card"><h3 id="welcome">Welcome</h3><span class="pill" id="modeName">Buyer mode</span>
    <p class="muted">Use one account as both buyer and seller.</p><button class="secondary" onclick="switchMode()">Switch Buyer / Seller</button>
   </div>
-  <div class="card"><h3>Membership</h3><div id="membershipStatus" style="font-size:22px;font-weight:bold">Checking…</div><p id="membershipNote" class="muted">Paid members do not see ads or ad gates.</p><button class="secondary" onclick="showStatus('Contact ZENVORA to activate a paid plan after payment verification.')">Paid membership</button></div>
+  <div class="card"><h3>Membership</h3><div id="membershipStatus" style="font-size:22px;font-weight:bold">Checking…</div><p id="membershipNote" class="muted">Paid membership is not active yet; payment verification is not configured.</p><button class="secondary" onclick="showStatus('Paid membership is not available yet. Secure payment verification must be configured first.')">Paid membership</button></div>
   <div class="card"><h3>Free listings</h3><div id="listingAllowance" style="font-size:26px;font-weight:bold">2 free</div><p class="muted">Free plan: first 2 listings. Further listing access will activate after ad or membership verification is configured.</p></div>
  </div>
- <div class="adslot" id="adStatus">Free members may see an ad about once per minute while actively using ZENVORA. Paid members see no ads. Ads appear only after an approved provider is connected.</div>
+ <div class="adslot" id="adStatus">Advertisements are currently disabled. A verified ad provider and payment system must be connected before ads or paid membership can be activated.</div>
  <nav class="tabs">
   <button class="secondary" onclick="openTab('browse')">Marketplace</button>
   <button class="secondary" onclick="openTab('requests')">Buyer requests</button>
