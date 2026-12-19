@@ -78,13 +78,13 @@ function createApp() {
   const imageStats = {};
   const storageUploads = [];
   const activeRequests = [
-    { id: 'public-request', buyer_id: 'seller-1', title: 'Used road bike', description: 'Medium frame', category: 'Vehicles', budget: 200, currency: 'USD', condition: 'Used', city: 'Oslo', country: 'Norway', photo_url: null, status: 'active' }
+    { id: 'public-request', buyer_id: 'seller-1', title: 'Used road bike', description: 'Medium frame', category: 'Vehicles', budget: 200, currency: 'USD', condition: 'Used', city: 'Oslo', country: 'Norway', image_url: null, status: 'active' }
   ];
   const buyerRequests = [
-    { id: 'my-request', buyer_id: 'buyer-1', title: 'Desk lamp', description: '', category: 'Home', budget: null, currency: 'USD', condition: null, city: null, country: null, photo_url: null, status: 'active' }
+    { id: 'my-request', buyer_id: 'buyer-1', title: 'Desk lamp', description: '', category: 'Home', budget: null, currency: 'USD', condition: null, city: null, country: null, image_url: null, status: 'active' }
   ];
   const receivedOffers = [
-    { id: 'received-1', request_id: 'my-request', seller_id: 'seller-2', amount: 25, message: 'Available now', status: 'pending' }
+    { id: 'received-1', request_id: 'my-request', sender_id: 'seller-2', buyer_id: 'buyer-1', amount: 25, message: 'Available now', status: 'pending' }
   ];
   const sentOffers = [];
 
@@ -96,7 +96,12 @@ function createApp() {
       this.payload = null;
     }
 
-    select() { return this; }
+    select(fields) {
+      if (this.operation === 'select') {
+        operations.push({ table: this.table, operation: 'select', fields, filters: this.filters });
+      }
+      return this;
+    }
     eq(field, value) { this.filters.push(['eq', field, value]); return this; }
     in(field, value) { this.filters.push(['in', field, value]); return this; }
     or(value) { this.filters.push(['or', value]); return this; }
@@ -108,6 +113,8 @@ function createApp() {
     insert(payload) { this.operation = 'insert'; this.payload = payload; return this; }
 
     result() {
+      const error = client.errors.get(this.table + ':' + this.operation);
+      if (error) return { data: null, error };
       if (this.operation !== 'select') {
         operations.push({ table: this.table, operation: this.operation, payload: this.payload, filters: this.filters });
         return { data: null, error: null };
@@ -129,11 +136,15 @@ function createApp() {
     }
 
     then(resolve, reject) {
+      const thrownError = client.rejections.get(this.table + ':' + this.operation);
+      if (thrownError) return Promise.reject(thrownError).then(resolve, reject);
       return Promise.resolve(this.result()).then(resolve, reject);
     }
   }
 
   const client = {
+    errors: new Map(),
+    rejections: new Map(),
     from: table => new Query(table),
     rpc: async () => ({ data: null, error: null }),
     functions: { invoke: async () => ({ data: { verified: true }, error: null }) },
@@ -213,7 +224,8 @@ function createApp() {
     buyerRequests,
     receivedOffers,
     imageStats,
-    storageUploads
+    storageUploads,
+    client
   };
 }
 
@@ -261,9 +273,14 @@ test('buyer request creation inserts the entered fields into the existing table'
     condition: null,
     country: 'Norway',
     city: 'Oslo',
-    photo_url: null,
+    image_url: null,
     status: 'active'
   });
+  const requestSelects = app.operations.filter(operation =>
+    operation.table === 'buyer_requests' && operation.operation === 'select'
+  );
+  assert.ok(requestSelects.every(operation => operation.fields.includes('image_url')));
+  assert.ok(requestSelects.every(operation => !operation.fields.includes('photo_url')));
 });
 
 test('sellers can submit an offer and buyers can accept a pending request offer', async () => {
@@ -285,10 +302,23 @@ test('sellers can submit an offer and buyers can accept a pending request offer'
   );
   assert.deepEqual(JSON.parse(JSON.stringify(sentOffer.payload)), {
     request_id: 'public-request',
-    seller_id: 'buyer-1',
+    sender_id: 'buyer-1',
+    buyer_id: 'seller-1',
     amount: 175,
-    message: 'Can deliver this week'
+    message: 'Can deliver this week',
+    status: 'pending'
   });
+  const offerSelects = app.operations.filter(operation =>
+    operation.table === 'request_offers' && operation.operation === 'select'
+  );
+  assert.ok(offerSelects.every(operation =>
+    operation.fields.includes('sender_id') &&
+    operation.fields.includes('buyer_id') &&
+    !operation.fields.includes('seller_id')
+  ));
+  assert.ok(offerSelects.some(operation =>
+    operation.filters.some(filter => filter[1] === 'sender_id' && filter[2] === 'buyer-1')
+  ));
 
   const acceptButton = findByText(app.elements.get('myRequests'), 'Accepted');
   assert.ok(acceptButton);
@@ -299,6 +329,52 @@ test('sellers can submit an offer and buyers can accept a pending request offer'
     operation.payload.status === 'accepted'
   );
   assert.equal(update.filters.some(filter => filter[1] === 'id' && filter[2] === 'received-1'), true);
+  assert.equal(update.filters.some(filter => filter[1] === 'buyer_id' && filter[2] === 'buyer-1'), true);
+});
+
+test('request and offer actions report Supabase errors and recover from rejected calls', async () => {
+  const app = createApp();
+  await app.context.loadDashboard({ id: 'buyer-1', email: 'buyer@example.test', user_metadata: {} });
+  await app.context.loadRequests();
+  const publicCard = app.elements.get('activeRequests').children[0];
+  const sendButton = findByText(publicCard, 'Send offer');
+  findByTag(publicCard, 'INPUT').value = '50';
+
+  app.client.errors.set('request_offers:insert', { message: 'Offer insert denied' });
+  await sendButton.onclick();
+  assert.equal(app.elements.get('status').textContent, 'Offer insert denied');
+  assert.equal(sendButton.disabled, false);
+
+  app.client.errors.clear();
+  const acceptButton = findByText(app.elements.get('myRequests'), 'Accepted');
+  app.client.errors.set('request_offers:update', { message: 'Offer update denied' });
+  await acceptButton.onclick();
+  assert.equal(app.elements.get('status').textContent, 'Offer update denied');
+
+  const closeButton = findByText(app.elements.get('myRequests'), 'Close request');
+  app.client.errors.set('buyer_requests:update', { message: 'Request close denied' });
+  await closeButton.onclick();
+  assert.equal(app.elements.get('status').textContent, 'Request close denied');
+
+  app.client.errors.clear();
+  app.client.rejections.set('request_offers:insert', new Error('Supabase connection lost'));
+  await sendButton.onclick();
+  assert.equal(app.elements.get('status').textContent, 'Supabase connection lost');
+  assert.equal(sendButton.disabled, false);
+
+  app.client.rejections.clear();
+  app.client.rejections.set('buyer_requests:select', new Error('Request query failed'));
+  await app.context.loadRequests();
+  assert.match(app.elements.get('activeRequests').textContent, /Request query failed/);
+  assert.match(app.elements.get('myRequests').textContent, /Request query failed/);
+
+  app.client.rejections.clear();
+  app.client.errors.set('buyer_requests:insert', { message: 'Request insert denied' });
+  app.elements.get('requestTitle').value = 'Desk lamp';
+  app.elements.get('requestCategory').value = 'Home';
+  app.elements.get('requestBudget').value = '';
+  await app.context.createBuyerRequest();
+  assert.equal(app.elements.get('status').textContent, 'Request insert denied');
 });
 
 test('photos are resized to WebP and uploaded to the existing market-images bucket', async () => {

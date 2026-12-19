@@ -399,8 +399,12 @@ async function uploadPhoto(blob) {
 
 async function removeUploadedPhoto(path) {
   if (!path) return;
-  const { error } = await client.storage.from('market-images').remove([path]);
-  if (error) console.warn('Could not remove an unused uploaded photo', error);
+  try {
+    const { error } = await client.storage.from('market-images').remove([path]);
+    if (error) console.warn('Could not remove an unused uploaded photo', error);
+  } catch (error) {
+    console.warn('Could not remove an unused uploaded photo', error);
+  }
 }
 
 function clearListingForm() {
@@ -792,7 +796,7 @@ async function createBuyerRequest() {
       condition: $('requestCondition').value || null,
       country: $('requestCountry').value.trim() || null,
       city: $('requestCity').value.trim() || null,
-      photo_url: uploadedPhoto?.url || null,
+      image_url: uploadedPhoto?.url || null,
       status: 'active'
     });
     if (error) {
@@ -824,23 +828,34 @@ async function loadRequests() {
   activeBox.textContent = 'Loading active requests...';
   mineBox.textContent = 'Loading your requests...';
   sentBox.textContent = 'Loading your offers...';
-  const [activeResult, mineResult, sentResult] = await Promise.all([
-    client.from('buyer_requests')
-      .select('id,buyer_id,title,description,category,budget,currency,condition,country,city,photo_url,status,created_at')
-      .eq('status', 'active')
-      .order('created_at', { ascending: false })
-      .limit(100),
-    client.from('buyer_requests')
-      .select('id,buyer_id,title,description,category,budget,currency,condition,country,city,photo_url,status,created_at')
-      .eq('buyer_id', activeUser.id)
-      .order('created_at', { ascending: false })
-      .limit(50),
-    client.from('request_offers')
-      .select('id,request_id,seller_id,amount,message,status,created_at')
-      .eq('seller_id', activeUser.id)
-      .order('created_at', { ascending: false })
-      .limit(50)
-  ]);
+  let activeResult;
+  let mineResult;
+  let sentResult;
+  try {
+    [activeResult, mineResult, sentResult] = await Promise.all([
+      client.from('buyer_requests')
+        .select('id,buyer_id,title,description,category,budget,currency,condition,country,city,image_url,status,created_at')
+        .eq('status', 'active')
+        .order('created_at', { ascending: false })
+        .limit(100),
+      client.from('buyer_requests')
+        .select('id,buyer_id,title,description,category,budget,currency,condition,country,city,image_url,status,created_at')
+        .eq('buyer_id', activeUser.id)
+        .order('created_at', { ascending: false })
+        .limit(50),
+      client.from('request_offers')
+        .select('id,request_id,sender_id,buyer_id,amount,message,status,created_at')
+        .eq('sender_id', activeUser.id)
+        .order('created_at', { ascending: false })
+        .limit(50)
+    ]);
+  } catch (error) {
+    const message = 'Could not load buyer requests: ' + (error.message || 'Unexpected Supabase error.');
+    activeBox.textContent = message;
+    mineBox.textContent = message;
+    sentBox.textContent = message;
+    return;
+  }
   if (activeResult.error) activeBox.textContent = 'Could not load active requests: ' + activeResult.error.message;
   else {
     allRequests = activeResult.data || [];
@@ -854,14 +869,19 @@ async function loadRequests() {
       receivedRequestOffers = [];
       renderMyRequests();
     } else {
-      const { data, error } = await client.from('request_offers')
-        .select('id,request_id,seller_id,amount,message,status,created_at')
-        .in('request_id', requestIds)
-        .order('created_at', { ascending: false });
-      if (error) mineBox.textContent = 'Could not load offers on your requests: ' + error.message;
-      else {
-        receivedRequestOffers = data || [];
-        renderMyRequests();
+      try {
+        const { data, error } = await client.from('request_offers')
+          .select('id,request_id,sender_id,buyer_id,amount,message,status,created_at')
+          .in('request_id', requestIds)
+          .order('created_at', { ascending: false });
+        if (error) mineBox.textContent = 'Could not load offers on your requests: ' + error.message;
+        else {
+          receivedRequestOffers = data || [];
+          renderMyRequests();
+        }
+      } catch (error) {
+        mineBox.textContent = 'Could not load offers on your requests: ' +
+          (error.message || 'Unexpected Supabase error.');
       }
     }
   }
@@ -883,9 +903,9 @@ function appendRequestDetails(card, request) {
   const locationText = [request.city, request.country].filter(Boolean).join(', ');
   details.textContent = [request.category, budget, request.condition, locationText].filter(Boolean).join(' · ');
   card.append(heading, description, details);
-  if (request.photo_url) {
+  if (request.image_url) {
     const image = document.createElement('img');
-    image.src = request.photo_url;
+    image.src = request.image_url;
     image.alt = 'Photo for ' + request.title;
     image.loading = 'lazy';
     card.append(image);
@@ -928,7 +948,7 @@ function renderActiveRequests() {
       const button = document.createElement('button');
       button.className = 'primary';
       button.textContent = 'Send offer';
-      button.onclick = () => submitRequestOffer(request.id, amount, message, button);
+      button.onclick = () => submitRequestOffer(request.id, request.buyer_id, amount, message, button);
       form.append(amountLabel, messageLabel, button);
       card.append(form);
     }
@@ -1005,41 +1025,64 @@ function renderMyRequestOffers() {
   });
 }
 
-async function submitRequestOffer(requestId, amountInput, messageInput, button) {
+async function submitRequestOffer(requestId, requestBuyerId, amountInput, messageInput, button) {
+  if (!activeUser) return showStatus('Log in before sending an offer.');
   const amount = Number(amountInput.value);
   if (!Number.isFinite(amount) || amount <= 0) return showStatus('Enter a valid offer amount.');
   button.disabled = true;
   showStatus('Sending offer...');
-  const { error } = await client.from('request_offers').insert({
-    request_id: requestId,
-    seller_id: activeUser.id,
-    amount,
-    message: messageInput.value.trim() || null
-  });
-  button.disabled = false;
-  if (error) return showStatus(error.message);
-  showStatus('Offer sent.');
-  await loadRequests();
+  try {
+    const { error } = await client.from('request_offers').insert({
+      request_id: requestId,
+      sender_id: activeUser.id,
+      buyer_id: requestBuyerId,
+      amount,
+      message: messageInput.value.trim() || null,
+      status: 'pending'
+    });
+    if (error) {
+      showStatus(error.message);
+      return;
+    }
+    showStatus('Offer sent.');
+    await loadRequests();
+  } catch (error) {
+    showStatus(error.message || 'Could not send request offer.');
+  } finally {
+    button.disabled = false;
+  }
 }
 
 async function updateRequestOffer(id, status) {
-  const { error } = await client.from('request_offers').update({ status })
-    .eq('id', id)
-    .eq('status', 'pending');
-  if (error) return showStatus(error.message);
-  showStatus('Request offer ' + status + '.');
-  await loadRequests();
+  if (!activeUser) return showStatus('Log in before responding to an offer.');
+  if (status !== 'accepted' && status !== 'rejected') return showStatus('Invalid offer response.');
+  try {
+    const { error } = await client.from('request_offers').update({ status })
+      .eq('id', id)
+      .eq('buyer_id', activeUser.id)
+      .eq('status', 'pending');
+    if (error) return showStatus(error.message);
+    showStatus('Request offer ' + status + '.');
+    await loadRequests();
+  } catch (error) {
+    showStatus(error.message || 'Could not update request offer.');
+  }
 }
 
 async function closeBuyerRequest(id) {
+  if (!activeUser) return showStatus('Log in before closing a request.');
   if (!confirm('Close this buyer request? Sellers will no longer be able to send offers.')) return;
-  const { error } = await client.from('buyer_requests').update({ status: 'closed' })
-    .eq('id', id)
-    .eq('buyer_id', activeUser.id)
-    .eq('status', 'active');
-  if (error) return showStatus(error.message);
-  showStatus('Buyer request closed.');
-  await loadRequests();
+  try {
+    const { error } = await client.from('buyer_requests').update({ status: 'closed' })
+      .eq('id', id)
+      .eq('buyer_id', activeUser.id)
+      .eq('status', 'active');
+    if (error) return showStatus(error.message);
+    showStatus('Buyer request closed.');
+    await loadRequests();
+  } catch (error) {
+    showStatus(error.message || 'Could not close buyer request.');
+  }
 }
 
 async function loadReferralCode() {
