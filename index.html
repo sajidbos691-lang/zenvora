@@ -171,4 +171,11 @@ async function sendRequestOffer(r){const raw=prompt('Your offer for '+r.title+' 
 async function loadRequestOffers(){const box=$('requestOffersList');if(!box)return;const {data,error}=await client.from('request_offers').select('id,request_id,sender_id,buyer_id,amount,message,status,created_at').eq('buyer_id',activeUser.id).order('created_at',{ascending:false}).limit(100);if(error){box.textContent=error.message;return}box.innerHTML='';(data||[]).forEach(o=>{const d=document.createElement('div');d.className='listing';const p=document.createElement('p');p.textContent='Offer '+o.amount+' · '+o.status+' · '+(o.message||'');d.append(p);if(o.status==='pending'){['accepted','rejected'].forEach(status=>{const b=document.createElement('button');b.className=status==='accepted'?'primary':'secondary';b.textContent=status;b.onclick=()=>decideRequestOffer(o.id,status);d.append(b)})}box.append(d)});if(!data?.length)box.textContent='No offers received on your requests.'}
 async function decideRequestOffer(id,status){const {error}=await client.from('request_offers').update({status}).eq('id',id).eq('buyer_id',activeUser.id).eq('status','pending');if(error)return showStatus(error.message);if(status==='accepted'){const {data:offer}=await client.from('request_offers').select('request_id').eq('id',id).single();if(offer)await client.from('buyer_requests').update({status:'closed'}).eq('id',offer.request_id).eq('buyer_id',activeUser.id)}showStatus('Request offer '+status+'.');await Promise.all([loadRequestOffers(),loadBuyerRequests(),loadMyBuyerRequests()])}
 </script>
+<script>
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(error => console.warn('Monetag service worker registration failed:', error));
+  });
+}
+</script>
 </body></html>
