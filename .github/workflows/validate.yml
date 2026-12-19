@@ -1,0 +1,44 @@
+name: Validate ZENVORA
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main, feature/zenvora-mobile-media-listing-tools]
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Extract inline JavaScript
+        run: |
+          python3 - <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+          class Scripts(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.inline = []
+                  self.active = False
+                  self.current = []
+              def handle_starttag(self, tag, attrs):
+                  if tag == "script" and not dict(attrs).get("src"):
+                      self.active = True
+                      self.current = []
+              def handle_data(self, data):
+                  if self.active:
+                      self.current.append(data)
+              def handle_endtag(self, tag):
+                  if tag == "script" and self.active:
+                      self.inline.append("".join(self.current))
+                      self.active = False
+          parser = Scripts()
+          parser.feed(Path("index.html").read_text(encoding="utf-8"))
+          if not parser.inline:
+              raise SystemExit("No inline application script found")
+          Path("/tmp/zenvora-app.js").write_text("\n".join(parser.inline), encoding="utf-8")
+          PY
+      - name: Check JavaScript syntax
+        run: node --check /tmp/zenvora-app.js
