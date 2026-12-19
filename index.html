@@ -9,21 +9,24 @@
 header{background:#17112e;color:white;padding:16px max(18px,calc((100% - 1120px)/2));display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .logo{font-size:25px;font-weight:900;letter-spacing:2px;color:#c4b3ff}main{max-width:1120px;margin:auto;padding:22px 16px}
 .hero{background:linear-gradient(120deg,#21143f,#7048b9);color:white;padding:30px;border-radius:18px;margin-bottom:18px}.hero h1{font-size:clamp(28px,5vw,44px);margin:0 0 8px}.hero p{line-height:1.6;color:#eee;margin:0}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:15px;margin:15px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:15px;margin:15px 0}
 .card{background:white;padding:18px;border:1px solid #ece9f4;border-radius:15px;box-shadow:0 5px 18px #20133a08}
 input,textarea,select{width:100%;padding:12px;margin:6px 0 12px;border:1px solid #ddd;border-radius:9px;font:inherit;background:white}
 textarea{min-height:82px;resize:vertical}label{font-size:13px;color:#625d70}
 button{border:0;border-radius:9px;padding:11px 15px;cursor:pointer;font-weight:bold;margin:3px 3px 3px 0}
 button:disabled{opacity:.5;cursor:not-allowed}.primary{background:var(--purple);color:white}.secondary{background:var(--pale);color:#6243c2}.danger{background:#ffe8e8;color:#9b2424}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #9879f0;outline-offset:2px}
 .tabs{display:flex;gap:7px;overflow:auto;margin:16px 0}.tabs button{white-space:nowrap}
 .tab{display:none}.tab.active{display:block}#dashboard,#authSection{display:none}
 #wallet{font-size:30px;font-weight:800;color:#7149d8}.muted{color:#777;font-size:13px}.status{padding:12px;border-radius:9px;background:#f0ebff;margin:12px 0;line-height:1.5;overflow-wrap:anywhere}
 .listing{border:1px solid #eee;border-radius:12px;padding:14px;margin:10px 0;background:#fff}.listing img{max-width:100%;max-height:190px;object-fit:cover;border-radius:8px}
+.photo-preview{display:block;max-width:100%;max-height:220px;object-fit:contain;border-radius:8px;margin:4px 0 12px}
 #messages{height:260px;overflow:auto;background:#f7f5fc;border:1px solid #eee;border-radius:10px;padding:10px}
 .msg{padding:8px 10px;border-radius:9px;margin:6px 0;background:white;overflow-wrap:anywhere}.mine{background:#eee8ff}
 .pill{display:inline-block;padding:5px 9px;border-radius:99px;background:#eee8ff;color:#6243c2;font-size:12px}
 .adslot{border:1px dashed #c9c2d8;background:#faf9fd;text-align:center;color:#888;padding:14px;border-radius:10px;margin:14px 0}
 footer{text-align:center;padding:26px;color:#777}.hidden{display:none!important}
+@media(max-width:600px){main{padding:14px 12px}.hero{padding:22px 18px}.card{padding:15px}.tabs{padding-bottom:4px}.tabs button{flex:0 0 auto}button{min-height:44px}.listing img{width:100%;max-height:260px}}
 </style>
 </head>
 <body>
@@ -33,15 +36,15 @@ footer{text-align:center;padding:26px;color:#777}.hidden{display:none!important}
 <div id="status" class="status" role="status">Create an account or log in to start.</div>
 <section id="authSection" class="grid">
  <div class="card"><h2>Create account</h2>
-  <label>Full name</label><input id="fullName" autocomplete="name" placeholder="Your name">
-  <label>Email</label><input id="signupEmail" type="email" autocomplete="email" placeholder="Email address">
-  <label>Password (minimum 8 characters)</label><input id="signupPassword" type="password" autocomplete="new-password" placeholder="Password">
-  <label>Referral code (optional)</label><input id="signupReferral" placeholder="Friend's referral code">
+  <label for="fullName">Full name</label><input id="fullName" autocomplete="name" placeholder="Your name">
+  <label for="signupEmail">Email</label><input id="signupEmail" type="email" autocomplete="email" placeholder="Email address">
+  <label for="signupPassword">Password (minimum 8 characters)</label><input id="signupPassword" type="password" autocomplete="new-password" placeholder="Password">
+  <label for="signupReferral">Referral code (optional)</label><input id="signupReferral" placeholder="Friend's referral code">
   <button class="primary" style="width:100%" onclick="signup()">Create free account</button>
  </div>
  <div class="card"><h2>Welcome back</h2>
-  <label>Email</label><input id="loginEmail" type="email" autocomplete="email" placeholder="Email address">
-  <label>Password</label><input id="loginPassword" type="password" autocomplete="current-password" placeholder="Password">
+  <label for="loginEmail">Email</label><input id="loginEmail" type="email" autocomplete="email" placeholder="Email address">
+  <label for="loginPassword">Password</label><input id="loginPassword" type="password" autocomplete="current-password" placeholder="Password">
   <button class="primary" style="width:100%" onclick="login()">Login</button>
   <p class="muted">Use your registered email and password.</p>
  </div>
@@ -61,84 +64,1150 @@ footer{text-align:center;padding:26px;color:#777}.hidden{display:none!important}
   <button class="secondary" onclick="openTab('publish')">Create listing</button>
   <button class="secondary" onclick="openTab('chats')">My chats</button>
   <button class="secondary" onclick="openTab('offers')">Offers</button>
+  <button class="secondary" onclick="openTab('requests')">Buyer requests</button>
   <button class="secondary" onclick="openTab('referrals')">Referrals</button>
   <button class="secondary" onclick="openTab('profile')">Profile</button>
+  <button class="secondary" onclick="openTab('wallet')">Coin activity</button>
  </nav>
  <section id="tab-browse" class="tab active card"><h2>Marketplace</h2>
-  <input id="searchListings" placeholder="Search title, category, city..." oninput="renderListings()">
+  <label class="hidden" for="searchListings">Search listings</label><input id="searchListings" placeholder="Search title, category, country or city..." oninput="renderListings()">
   <button class="secondary" onclick="loadListings()">Refresh listings</button><div id="listings">Loading listings...</div>
  </section>
  <section id="tab-publish" class="tab card"><h2>Create a listing</h2><p class="muted">First 2 listings are free. Each additional listing requires one rewarded ad, or use a paid membership.</p>
-  <label>Title</label><input id="listingTitle" maxlength="120" placeholder="What are you selling?">
-  <label>Description</label><textarea id="listingDescription" maxlength="4000" placeholder="Describe your item or service"></textarea>
-  <label>Category</label><input id="listingCategory" placeholder="Electronics, vehicles, services...">
-  <div class="grid"><div><label>Price</label><input id="listingPrice" type="number" min="0" step="0.01" placeholder="0"></div><div><label>Currency</label><select id="listingCurrency"><option>SAR</option><option>USD</option><option>PKR</option><option>AED</option><option>EUR</option><option>GBP</option></select></div></div>
-  <label>Image URL (optional)</label><input id="listingImage" type="url" placeholder="https://...">
-  <div class="grid"><div><label>Country</label><input id="listingCountry" placeholder="Country"></div><div><label>City</label><input id="listingCity" placeholder="City"></div></div>
-  <button class="primary" onclick="createListing()">Publish listing</button><button class="secondary" onclick="loadMyListings()">My listings</button><div id="myListings"></div>
+  <label for="listingTitle">Title</label><input id="listingTitle" maxlength="120" placeholder="What are you selling?">
+  <label for="listingDescription">Description</label><textarea id="listingDescription" maxlength="4000" placeholder="Describe your item or service"></textarea>
+  <label for="listingCategory">Category</label><input id="listingCategory" maxlength="80" placeholder="Electronics, vehicles, services...">
+  <div class="grid"><div><label for="listingPrice">Price</label><input id="listingPrice" type="number" min="0" step="0.01" placeholder="0"></div><div><label for="listingCurrency">Currency</label><select id="listingCurrency"><option>SAR</option><option>USD</option><option>PKR</option><option>AED</option><option>EUR</option><option>GBP</option></select></div></div>
+  <label for="listingPhoto">Product photo (optional)</label><input id="listingPhoto" type="file" accept="image/*"><p id="listingPhotoInfo" class="muted">Images are resized and converted to WebP before upload.</p><img id="listingPhotoPreview" class="photo-preview hidden" alt="Listing photo preview">
+  <label for="listingImage">Or use an image URL (optional)</label><input id="listingImage" type="url" placeholder="https://...">
+  <div class="grid"><div><label for="listingCountry">Country</label><input id="listingCountry" maxlength="100" placeholder="Country"></div><div><label for="listingCity">City</label><input id="listingCity" maxlength="100" placeholder="City"></div></div>
+  <button id="saveListingButton" class="primary" onclick="createListing()">Publish listing</button><button id="cancelListingEdit" class="secondary hidden" onclick="cancelListingEdit()">Cancel edit</button><button class="secondary" onclick="loadMyListings()">My listings</button><div id="myListings"></div>
  </section>
  <section id="tab-chats" class="tab card"><h2>My chats</h2><div id="chatList">No conversations yet.</div>
   <div id="chatPanel" class="hidden"><h3 id="chatHeading">Conversation</h3><div id="messages"></div>
-   <textarea id="messageText" maxlength="3000" placeholder="Write a message..."></textarea><button class="primary" onclick="sendMessage()">Send message</button>
+   <label class="hidden" for="messageText">Message</label><textarea id="messageText" maxlength="3000" placeholder="Write a message..."></textarea><button class="primary" onclick="sendMessage()">Send message</button>
   </div>
  </section>
  <section id="tab-offers" class="tab card"><h2>Offers</h2><p class="muted">Send offers to sellers. Paid members do not see ads.</p><div id="offersList">Loading offers...</div></section>
+ <section id="tab-requests" class="tab card"><h2>Buyer requests</h2><p class="muted">Post what you want to buy, then review offers from sellers. Requests and offers use the existing Supabase tables.</p>
+  <div class="card"><h3>Post a request</h3>
+   <label for="requestTitle">Title</label><input id="requestTitle" maxlength="120" placeholder="What are you looking for?">
+   <label for="requestDescription">Description</label><textarea id="requestDescription" maxlength="4000" placeholder="Add helpful details"></textarea>
+   <label for="requestCategory">Category</label><input id="requestCategory" maxlength="80" placeholder="Category">
+   <div class="grid"><div><label for="requestBudget">Budget</label><input id="requestBudget" type="number" min="0" step="0.01" placeholder="Optional"></div><div><label for="requestCurrency">Currency</label><select id="requestCurrency"><option>SAR</option><option>USD</option><option>PKR</option><option>AED</option><option>EUR</option><option>GBP</option></select></div></div>
+   <label for="requestCondition">Preferred condition</label><select id="requestCondition"><option value="">Any condition</option><option>New</option><option>Used</option><option>Refurbished</option></select>
+   <div class="grid"><div><label for="requestCountry">Country</label><input id="requestCountry" maxlength="100" placeholder="Country"></div><div><label for="requestCity">City</label><input id="requestCity" maxlength="100" placeholder="City"></div></div>
+   <label for="requestPhoto">Photo (optional)</label><input id="requestPhoto" type="file" accept="image/*"><p id="requestPhotoInfo" class="muted">Images are resized and converted to WebP before upload.</p><img id="requestPhotoPreview" class="photo-preview hidden" alt="Request photo preview">
+   <button class="primary" onclick="createBuyerRequest()">Post request</button>
+  </div>
+  <h3>Active requests</h3><div id="activeRequests" aria-live="polite">Loading requests...</div>
+  <h3>My requests and offers</h3><div id="myRequests" aria-live="polite">Loading your requests...</div>
+  <h3>My seller offers</h3><div id="myRequestOffers" aria-live="polite">Loading your offers...</div>
+ </section>
  <section id="tab-referrals" class="tab card"><h2>Invite friends</h2><p>Share your referral code. A referral reward of 5 Coins is credited only after approval and eligibility checks.</p>
   <h3 id="referralCode">Loading...</h3><button class="secondary" onclick="copyReferral()">Copy referral code</button>
   <div id="referralList"></div>
  </section>
  <section id="tab-profile" class="tab card"><h2>My profile</h2>
-  <label>Full name</label><input id="profileName" placeholder="Full name">
-  <label>Username</label><input id="profileUsername" placeholder="Username">
-  <label>Country</label><input id="profileCountry" placeholder="Country">
-  <label>City</label><input id="profileCity" placeholder="City">
+  <label for="profileName">Full name</label><input id="profileName" maxlength="120" placeholder="Full name">
+  <label for="profileUsername">Username</label><input id="profileUsername" maxlength="40" placeholder="Username">
+  <label for="profileCountry">Country</label><input id="profileCountry" maxlength="100" placeholder="Country">
+  <label for="profileCity">City</label><input id="profileCity" maxlength="100" placeholder="City">
   <button class="primary" onclick="saveProfile()">Save profile</button>
   <p class="muted">Membership status is managed securely after payment confirmation.</p>
  </section>
+ <section id="tab-wallet" class="tab card"><h2>Coin activity</h2><p class="muted">Recent transactions only. A total wallet balance is not shown because no authoritative balance field is present in this repository.</p><button class="secondary" onclick="loadTransactions()">Refresh activity</button><div id="transactions" aria-live="polite">Loading transactions...</div></section>
  <button class="danger" style="margin-top:18px" onclick="logout()">Logout</button>
 </section>
 </main>
 <footer>© 2026 ZENVORA · One Platform. Endless Opportunities.</footer>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script><script src="app-utils.js"></script>
 <script>
 'use strict';
-if(!window.ZENVORA_CONFIG?.SUPABASE_URL||!window.ZENVORA_CONFIG?.SUPABASE_KEY){document.getElementById('status').textContent='Missing config.js. Add your Supabase URL and publishable key.';}
-const client=window.supabase.createClient(window.ZENVORA_CONFIG.SUPABASE_URL,window.ZENVORA_CONFIG.SUPABASE_KEY);
-const $=id=>document.getElementById(id);let activeUser=null,selectedConversation=null,selectedListing=null,allListings=[],currentMode=localStorage.getItem('zenvora_mode')||'Buyer',myReferral='',isPaidMember=false,adTimer=null;
-function showStatus(s){$('status').textContent=s}
-function openTab(name){document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));$('tab-'+name).classList.add('active');if(name==='chats')loadChatList();if(name==='offers')loadOffers();if(name==='referrals')loadReferrals();if(name==='profile')loadProfile()}
-async function signup(){let name=$('fullName').value.trim(),email=$('signupEmail').value.trim(),password=$('signupPassword').value,ref=$('signupReferral').value.trim().toUpperCase();if(!name||!email||password.length<8){showStatus('Enter your name, valid email and password of at least 8 characters.');return}showStatus('Creating account...');let {data,error}=await client.auth.signUp({
-email,password,
-options:{
-data:{full_name:name,referral_code:ref},
-emailRedirectTo:window.location.origin+window.location.pathname
+const $ = id => document.getElementById(id);
+const utils = window.ZENVORA_UTILS;
+const config = window.ZENVORA_CONFIG;
+const client = config?.SUPABASE_URL && config?.SUPABASE_KEY && window.supabase
+  ? window.supabase.createClient(config.SUPABASE_URL, config.SUPABASE_KEY)
+  : null;
+if (!client) {
+  $('status').textContent = 'Supabase configuration or client library is unavailable. Check config.js and network access.';
+  $('authSection').style.display = 'grid';
 }
-});if(error)return showStatus(error.message);if(data.session)await loadDashboard(data.user);else showStatus('Account created. Please check your email and click the verification link. Then return here and log in.')}
-async function login(){let email=$('loginEmail').value.trim(),password=$('loginPassword').value;if(!email||!password)return showStatus('Enter email and password.');showStatus('Logging in...');let {data,error}=await client.auth.signInWithPassword({email,password});if(error)return showStatus(error.message);await loadDashboard(data.user)}
-async function loadDashboard(user){activeUser=user;$('authSection').style.display='none';$('dashboard').style.display='block';$('headerUser').textContent='MY ZENVORA';$('welcome').textContent='Welcome, '+(user.user_metadata.full_name||user.email);$('modeName').textContent=currentMode+' mode';await Promise.all([loadMembership(),loadListings(),loadChatList(),loadProfile(),loadReferralCode()]);startAdTimer();showStatus('You are logged in.')}
-function switchMode(){currentMode=currentMode==='Buyer'?'Seller':'Buyer';localStorage.setItem('zenvora_mode',currentMode);$('modeName').textContent=currentMode+' mode';showStatus('Switched to '+currentMode+' mode. Your account remains the same.')}
-async function loadMembership(){if(!activeUser)return;let {data,error}=await client.from('paid_memberships').select('status,expires_at').eq('user_id',activeUser.id).eq('status','active').gt('expires_at',new Date().toISOString()).order('expires_at',{ascending:false}).limit(1).maybeSingle();if(error){isPaidMember=false;$('membershipStatus').textContent='Free account';$('membershipNote').textContent='Membership status could not be verified. Ads may apply.';return}isPaidMember=!!data;$('membershipStatus').textContent=isPaidMember?'PAID MEMBER':'FREE ACCOUNT';$('membershipNote').textContent=isPaidMember?'No automatic ads and no ad gates.':'First 2 listings free; rewarded ads unlock later listings and new chats.';$('listingAllowance').textContent=isPaidMember?'No ad limit':'2 free listings';}
-function startAdTimer(){if(adTimer)clearInterval(adTimer);if(isPaidMember)return;adTimer=setInterval(async()=>{if(!activeUser||document.hidden||isPaidMember)return;if(window.ZENVORA_ADS&&typeof window.ZENVORA_ADS.showInterstitial==='function'){try{await window.ZENVORA_ADS.showInterstitial({placement:'one_minute'});}catch(e){console.warn('Ad display failed',e)}}},60000)}
-async function watchAdFor(action,referenceId=null){if(isPaidMember)return true;if(!window.ZENVORA_ADS||typeof window.ZENVORA_ADS.showRewarded!=='function'){showStatus('Ad provider abhi connect nahi hai. Ads SDK connect hone ke baad yeh feature chalega.');return false}try{showStatus('Advertisement load ho raha hai...');const proof=await window.ZENVORA_ADS.showRewarded({placement:action,referenceId});if(!proof){showStatus('Ad complete nahi hua. Dobara try karein.');return false}const {data,error}=await client.functions.invoke('verify-ad-unlock',{body:{action,referenceId,proof}});if(error||!data?.verified){showStatus(error?.message||'Ad verification failed.');return false}return true}catch(e){showStatus(e.message||'Ad could not be verified.');return false}}
-async function createListing(){let title=$('listingTitle').value.trim(),description=$('listingDescription').value.trim(),category=$('listingCategory').value.trim(),price=Number($('listingPrice').value||0),currency=$('listingCurrency').value,country=$('listingCountry').value.trim(),city=$('listingCity').value.trim(),image_url=$('listingImage').value.trim()||null;if(!title||!category||!Number.isFinite(price)||price<0)return showStatus('Enter a title, category and valid price.');showStatus('Publishing...');let {count:mineCount,error:mineError}=await client.from('listings').select('id',{count:'exact',head:true}).eq('seller_id',activeUser.id);if(mineError)return showStatus(mineError.message);if(!isPaidMember&&Number(mineCount||0)>=2){const ok=await watchAdFor('listing');if(!ok)return}let {error}=await client.rpc('create_listing',{p_title:title,p_description:description,p_category:category,p_price:price,p_currency:currency,p_image_url:image_url,p_country:country,p_city:city});if(error)return showStatus(error.message);['listingTitle','listingDescription','listingCategory','listingPrice','listingImage'].forEach(i=>$(i).value='');showStatus('Listing published.');await Promise.all([loadListings(),loadMyListings()])}
-async function loadListings(){let {data,error}=await client.from('listings').select('id,seller_id,title,description,category,price,currency,image_url,country,city,created_at').eq('status','active').order('created_at',{ascending:false}).limit(100);if(error){$('listings').textContent='Could not load listings: '+error.message;return}allListings=data||[];renderListings()}
-function renderListings(){let q=$('searchListings').value.toLowerCase(),box=$('listings');box.innerHTML='';let items=allListings.filter(x=>[x.title,x.description,x.category,x.city,x.country].join(' ').toLowerCase().includes(q));if(!items.length){box.textContent='No matching active listings.';return}items.forEach(x=>{let d=document.createElement('article');d.className='listing';let h=document.createElement('h3');h.textContent=x.title;let p=document.createElement('p');p.textContent=x.description||'';let m=document.createElement('p');m.className='muted';m.textContent=(x.price??0)+' '+(x.currency||'')+' · '+(x.category||'')+' · '+[x.city,x.country].filter(Boolean).join(', ');d.append(h,p,m);if(x.image_url){let im=document.createElement('img');im.src=x.image_url;im.alt=x.title;im.loading='lazy';d.append(im)}let b=document.createElement('button');b.className='primary';b.textContent=x.seller_id===activeUser.id?'Your listing':'Chat with seller';b.disabled=x.seller_id===activeUser.id;b.onclick=()=>startChat(x.id,x.seller_id,x.title);d.append(b);if(x.seller_id!==activeUser.id){let o=document.createElement('button');o.className='secondary';o.textContent='Make offer';o.onclick=()=>makeOffer(x.id,x.seller_id,x.title);d.append(o)}box.append(d)})}
-async function loadMyListings(){let box=$('myListings');let {data,error}=await client.from('listings').select('id,title,status,price,currency,created_at').eq('seller_id',activeUser.id).order('created_at',{ascending:false});if(error)return box.textContent=error.message;box.innerHTML='';(data||[]).forEach(x=>{let p=document.createElement('p');p.textContent=x.title+' — '+x.price+' '+x.currency+' — '+x.status;box.append(p)});if(!data?.length)box.textContent='You have not published any listings.'}
-async function startChat(listingId,partnerId,title){let {data:existing}=await client.from('conversations').select('id').eq('listing_id',listingId).eq('buyer_id',activeUser.id).eq('seller_id',partnerId).maybeSingle();if(!existing&&!isPaidMember){const ok=await watchAdFor('chat',listingId);if(!ok)return}showStatus('Opening conversation...');let {data,error}=await client.rpc('start_conversation',{p_listing_id:listingId});if(error){showStatus(error.message);return}selectedConversation=data;$('chatPanel').classList.remove('hidden');$('chatHeading').textContent='Chat: '+title;openTab('chats');await Promise.all([loadMessages(),loadChatList()]);showStatus('Chat opened. Messages are free.')}
-async function loadChatList(){let box=$('chatList');let {data,error}=await client.from('conversations').select('id,listing_id,buyer_id,seller_id,created_at').or(`buyer_id.eq.${activeUser.id},seller_id.eq.${activeUser.id}`).order('created_at',{ascending:false}).limit(50);if(error)return box.textContent=error.message;box.innerHTML='';if(!data?.length){box.textContent='No chats yet. Open a listing and tap Chat with seller.';return}data.forEach(c=>{let partner=c.buyer_id===activeUser.id?c.seller_id:c.buyer_id;let b=document.createElement('button');b.className='secondary';b.style.display='block';b.style.width='100%';b.textContent='Conversation with '+partner.slice(0,8);b.onclick=async()=>{selectedConversation=c.id;$('chatPanel').classList.remove('hidden');$('chatHeading').textContent='Conversation';await loadMessages()};box.append(b)})}
-async function loadMessages(){if(!selectedConversation)return;let box=$('messages');box.textContent='Loading...';let {data,error}=await client.from('messages').select('id,sender_id,message,created_at').eq('conversation_id',selectedConversation).order('created_at',{ascending:true}).limit(150);if(error)return box.textContent=error.message;box.innerHTML='';(data||[]).forEach(m=>{let p=document.createElement('p');p.className='msg '+(m.sender_id===activeUser.id?'mine':'');p.textContent=(m.sender_id===activeUser.id?'You: ':'Them: ')+m.message;box.append(p)});box.scrollTop=box.scrollHeight}
-async function sendMessage(){let message=$('messageText').value.trim();if(!selectedConversation||!message)return;let {error}=await client.from('messages').insert({conversation_id:selectedConversation,sender_id:activeUser.id,message});if(error)return showStatus(error.message);$('messageText').value='';await loadMessages()}
-async function makeOffer(listingId,sellerId,title){let raw=prompt('Enter your offer amount for: '+title);if(raw===null)return;let amount=Number(raw);if(!Number.isFinite(amount)||amount<=0)return showStatus('Enter a valid offer amount.');let {error}=await client.rpc('create_offer',{p_listing_id:listingId,p_amount:amount});if(error)return showStatus(error.message);showStatus('Offer sent.');await loadOffers()}
-async function loadOffers(){let box=$('offersList');let {data,error}=await client.from('offers').select('id,listing_id,sender_id,recipient_id,amount,status,created_at').or(`sender_id.eq.${activeUser.id},recipient_id.eq.${activeUser.id}`).order('created_at',{ascending:false}).limit(50);if(error)return box.textContent=error.message;box.innerHTML='';if(!data?.length){box.textContent='No offers yet.';return}data.forEach(o=>{let d=document.createElement('div');d.className='listing';let p=document.createElement('p');p.textContent=(o.sender_id===activeUser.id?'You offered ':'Offer received: ')+o.amount+' — '+o.status;d.append(p);if(o.recipient_id===activeUser.id&&o.status==='pending'){['accepted','rejected'].forEach(s=>{let b=document.createElement('button');b.className=s==='accepted'?'primary':'secondary';b.textContent=s[0].toUpperCase()+s.slice(1);b.onclick=()=>updateOffer(o.id,s);d.append(b)})}box.append(d)})}
-async function updateOffer(id,status){let {error}=await client.from('offers').update({status}).eq('id',id).eq('recipient_id',activeUser.id).eq('status','pending');if(error)return showStatus(error.message);showStatus('Offer '+status+'.');loadOffers()}
-async function loadReferralCode(){let {data,error}=await client.from('profiles').select('referral_code').eq('id',activeUser.id).maybeSingle();myReferral=data?.referral_code||'';$('referralCode').textContent=myReferral||'Not available';}
-function copyReferral(){if(!myReferral)return showStatus('Referral code not available.');let link=location.origin+location.pathname+'?ref='+encodeURIComponent(myReferral);navigator.clipboard?.writeText(link).then(()=>showStatus('Referral link copied.')).catch(()=>showStatus('Your referral code: '+myReferral))}
-async function loadReferrals(){let box=$('referralList');let {data,error}=await client.from('referrals').select('id,referred_id,reward_coins,status,created_at').eq('referrer_id',activeUser.id).order('created_at',{ascending:false});if(error)return box.textContent=error.message;box.innerHTML='';(data||[]).forEach(r=>{let p=document.createElement('p');p.textContent='Referral '+r.referred_id.slice(0,8)+' — '+r.status+' — reward '+r.reward_coins+' Coins';box.append(p)});if(!data?.length)box.textContent='No referrals yet.'}
-async function loadProfile(){let {data,error}=await client.from('profiles').select('full_name,username,country,city').eq('id',activeUser.id).maybeSingle();if(error)return; if(data){$('profileName').value=data.full_name||'';$('profileUsername').value=data.username||'';$('profileCountry').value=data.country||'';$('profileCity').value=data.city||''}}
-async function saveProfile(){let {error}=await client.from('profiles').update({full_name:$('profileName').value.trim(),username:$('profileUsername').value.trim()||null,country:$('profileCountry').value.trim()||null,city:$('profileCity').value.trim()||null}).eq('id',activeUser.id);showStatus(error?error.message:'Profile saved.')}
-async function loadTransactions(){let box=$('transactions');let {data,error}=await client.from('coin_transactions').select('amount,transaction_type,description,created_at').eq('user_id',activeUser.id).order('created_at',{ascending:false}).limit(20);if(error)return box.textContent=error.message;box.innerHTML='';(data||[]).forEach(t=>{let p=document.createElement('p');p.textContent=(t.amount>0?'+':'')+t.amount+' Coins · '+t.transaction_type+' · '+(t.description||'');box.append(p)});if(!data?.length)box.textContent='No Coin transactions yet.'}
-async function logout(){if(adTimer)clearInterval(adTimer);await client.auth.signOut();activeUser=null;isPaidMember=false;$('dashboard').style.display='none';$('authSection').style.display='grid';$('headerUser').textContent='GLOBAL MARKETPLACE';showStatus('Logged out.')}
+let activeUser = null;
+let selectedConversation = null;
+let allListings = [];
+let myListings = [];
+let allRequests = [];
+let myRequests = [];
+let receivedRequestOffers = [];
+let sentRequestOffers = [];
+let currentMode = localStorage.getItem('zenvora_mode');
+let myReferral = '';
+let isPaidMember = false;
+let adTimer = null;
+let selectedListingPhoto = null;
+let selectedRequestPhoto = null;
+let listingPreviewUrl = null;
+let requestPreviewUrl = null;
+let editingListingId = null;
 
-(async()=>{let params=new URLSearchParams(location.search);if(params.get('ref'))$('signupReferral').value=params.get('ref').toUpperCase();let {data}=await client.auth.getSession();if(data.session)await loadDashboard(data.session.user);else $('authSection').style.display='grid'})();
+if (currentMode !== 'Buyer' && currentMode !== 'Seller') currentMode = 'Buyer';
+
+function showStatus(message) {
+  $('status').textContent = message;
+}
+
+function openTab(name) {
+  const tab = $('tab-' + name);
+  if (!tab) return;
+  document.querySelectorAll('.tab').forEach(element => element.classList.remove('active'));
+  tab.classList.add('active');
+  if (name === 'chats') loadChatList();
+  if (name === 'offers') loadOffers();
+  if (name === 'requests') loadRequests();
+  if (name === 'referrals') loadReferrals();
+  if (name === 'profile') loadProfile();
+  if (name === 'wallet') loadTransactions();
+}
+
+async function signup() {
+  if (!client) return showStatus('Supabase is unavailable. Check your connection and try again.');
+  const name = $('fullName').value.trim();
+  const email = $('signupEmail').value.trim();
+  const password = $('signupPassword').value;
+  const ref = $('signupReferral').value.trim().toUpperCase();
+  if (!name || !email || password.length < 8) {
+    showStatus('Enter your name, valid email and password of at least 8 characters.');
+    return;
+  }
+  showStatus('Creating account...');
+  const { data, error } = await client.auth.signUp({
+    email,
+    password,
+    options: {
+      data: { full_name: name, referral_code: ref },
+      emailRedirectTo: window.location.origin + window.location.pathname
+    }
+  });
+  if (error) return showStatus(error.message);
+  if (data.session) await loadDashboard(data.user);
+  else showStatus('Account created. Please check your email and click the verification link. Then return here and log in.');
+}
+
+async function login() {
+  if (!client) return showStatus('Supabase is unavailable. Check your connection and try again.');
+  const email = $('loginEmail').value.trim();
+  const password = $('loginPassword').value;
+  if (!email || !password) return showStatus('Enter email and password.');
+  showStatus('Logging in...');
+  const { data, error } = await client.auth.signInWithPassword({ email, password });
+  if (error) return showStatus(error.message);
+  await loadDashboard(data.user);
+}
+
+async function loadDashboard(user) {
+  activeUser = user;
+  $('authSection').style.display = 'none';
+  $('dashboard').style.display = 'block';
+  $('headerUser').textContent = 'MY ZENVORA';
+  $('welcome').textContent = 'Welcome, ' + (user.user_metadata.full_name || user.email);
+  $('modeName').textContent = currentMode + ' mode';
+  await Promise.all([
+    loadMembership(),
+    loadListings(),
+    loadMyListings(),
+    loadChatList(),
+    loadProfile(),
+    loadReferralCode()
+  ]);
+  startAdTimer();
+  showStatus('You are logged in.');
+}
+
+function switchMode() {
+  currentMode = currentMode === 'Buyer' ? 'Seller' : 'Buyer';
+  localStorage.setItem('zenvora_mode', currentMode);
+  $('modeName').textContent = currentMode + ' mode';
+  showStatus('Switched to ' + currentMode + ' mode. Your account remains the same.');
+}
+
+async function loadMembership() {
+  if (!activeUser) return;
+  const { data, error } = await client.from('paid_memberships')
+    .select('status,expires_at')
+    .eq('user_id', activeUser.id)
+    .eq('status', 'active')
+    .gt('expires_at', new Date().toISOString())
+    .order('expires_at', { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  if (error) {
+    isPaidMember = false;
+    $('membershipStatus').textContent = 'Free account';
+    $('membershipNote').textContent = 'Membership status could not be verified. Ads may apply.';
+    return;
+  }
+  isPaidMember = !!data;
+  $('membershipStatus').textContent = isPaidMember ? 'PAID MEMBER' : 'FREE ACCOUNT';
+  $('membershipNote').textContent = isPaidMember
+    ? 'No automatic ads and no ad gates.'
+    : 'First 2 listings free; rewarded ads unlock later listings and new chats.';
+  $('listingAllowance').textContent = isPaidMember ? 'No ad limit' : '2 free listings';
+}
+
+function startAdTimer() {
+  if (adTimer) clearInterval(adTimer);
+  if (isPaidMember) return;
+  adTimer = setInterval(async () => {
+    if (!activeUser || document.hidden || isPaidMember) return;
+    if (window.ZENVORA_ADS && typeof window.ZENVORA_ADS.showInterstitial === 'function') {
+      try {
+        await window.ZENVORA_ADS.showInterstitial({ placement: 'one_minute' });
+      } catch (error) {
+        console.warn('Ad display failed', error);
+      }
+    }
+  }, 60000);
+}
+
+async function watchAdFor(action, referenceId = null) {
+  if (isPaidMember) return true;
+  if (!window.ZENVORA_ADS || typeof window.ZENVORA_ADS.showRewarded !== 'function') {
+    showStatus('Ad provider is not connected. This action is unavailable until an approved provider is configured.');
+    return false;
+  }
+  try {
+    showStatus('Loading advertisement...');
+    const proof = await window.ZENVORA_ADS.showRewarded({ placement: action, referenceId });
+    if (!proof) {
+      showStatus('Ad was not completed. Please try again.');
+      return false;
+    }
+    const { data, error } = await client.functions.invoke('verify-ad-unlock', {
+      body: { action, referenceId, proof }
+    });
+    if (error || !data?.verified) {
+      showStatus(error?.message || 'Ad verification failed.');
+      return false;
+    }
+    return true;
+  } catch (error) {
+    showStatus(error.message || 'Ad could not be verified.');
+    return false;
+  }
+}
+
+function compressImage(file) {
+  const validationError = utils.validateImageFile(file);
+  if (validationError) return Promise.reject(new Error(validationError));
+  return new Promise((resolve, reject) => {
+    const objectUrl = URL.createObjectURL(file);
+    const image = new Image();
+    image.onload = () => {
+      const maxDimension = 1600;
+      const scale = Math.min(1, maxDimension / image.width, maxDimension / image.height);
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.max(1, Math.round(image.width * scale));
+      canvas.height = Math.max(1, Math.round(image.height * scale));
+      const context = canvas.getContext('2d');
+      if (!context) {
+        URL.revokeObjectURL(objectUrl);
+        reject(new Error('This browser could not prepare the image.'));
+        return;
+      }
+      try {
+        context.drawImage(image, 0, 0, canvas.width, canvas.height);
+        canvas.toBlob(blob => {
+          URL.revokeObjectURL(objectUrl);
+          if (!blob) {
+            reject(new Error('WebP conversion is not supported by this browser.'));
+            return;
+          }
+          if (blob.size > 8 * 1024 * 1024) {
+            reject(new Error('Compressed image is still larger than 8 MB. Choose a smaller image.'));
+            return;
+          }
+          resolve(blob);
+        }, 'image/webp', 0.82);
+      } catch (error) {
+        URL.revokeObjectURL(objectUrl);
+        reject(new Error(error.message || 'This browser could not prepare the image.'));
+      }
+    };
+    image.onerror = () => {
+      URL.revokeObjectURL(objectUrl);
+      reject(new Error('This image could not be opened. Try a JPEG or PNG image.'));
+    };
+    image.src = objectUrl;
+  });
+}
+
+async function preparePhoto(input, kind) {
+  const file = input.files?.[0] || null;
+  const info = $(kind + 'PhotoInfo');
+  const preview = $(kind + 'PhotoPreview');
+  if (kind === 'listing') selectedListingPhoto = null;
+  else selectedRequestPhoto = null;
+  if (kind === 'listing' && listingPreviewUrl) URL.revokeObjectURL(listingPreviewUrl);
+  if (kind === 'request' && requestPreviewUrl) URL.revokeObjectURL(requestPreviewUrl);
+  preview.removeAttribute('src');
+  preview.classList.add('hidden');
+  if (!file) {
+    info.textContent = 'Images are resized and converted to WebP before upload.';
+    return;
+  }
+  info.textContent = 'Preparing image...';
+  try {
+    const blob = await compressImage(file);
+    if (input.files?.[0] !== file) return;
+    const url = URL.createObjectURL(blob);
+    if (kind === 'listing') {
+      selectedListingPhoto = blob;
+      listingPreviewUrl = url;
+    } else {
+      selectedRequestPhoto = blob;
+      requestPreviewUrl = url;
+    }
+    preview.src = url;
+    preview.classList.remove('hidden');
+    info.textContent = 'Ready to upload · ' + (blob.size / 1024 / 1024).toFixed(2) + ' MB WebP';
+  } catch (error) {
+    info.textContent = error.message;
+    showStatus(error.message);
+  }
+}
+
+async function uploadPhoto(blob) {
+  if (!activeUser) throw new Error('Log in before uploading a photo.');
+  const storage = client.storage.from('market-images');
+  const path = activeUser.id + '/' + crypto.randomUUID() + '.webp';
+  const { error } = await storage.upload(path, blob, {
+    cacheControl: '3600',
+    contentType: 'image/webp',
+    upsert: false
+  });
+  if (error) throw new Error('Photo upload failed: ' + error.message);
+  const { data } = storage.getPublicUrl(path);
+  if (!data?.publicUrl) {
+    const { error: removeError } = await storage.remove([path]);
+    if (removeError) console.warn('Could not remove uploaded photo after URL generation failed', removeError);
+    throw new Error('Photo uploaded, but a public image URL could not be generated.');
+  }
+  return { path, url: data.publicUrl };
+}
+
+async function removeUploadedPhoto(path) {
+  if (!path) return;
+  try {
+    const { error } = await client.storage.from('market-images').remove([path]);
+    if (error) console.warn('Could not remove an unused uploaded photo', error);
+  } catch (error) {
+    console.warn('Could not remove an unused uploaded photo', error);
+  }
+}
+
+function clearListingForm() {
+  ['listingTitle', 'listingDescription', 'listingCategory', 'listingPrice', 'listingImage',
+    'listingCountry', 'listingCity', 'listingPhoto'].forEach(id => { $(id).value = ''; });
+  selectedListingPhoto = null;
+  $('listingPhotoInfo').textContent = 'Images are resized and converted to WebP before upload.';
+  $('listingPhotoPreview').removeAttribute('src');
+  $('listingPhotoPreview').classList.add('hidden');
+  if (listingPreviewUrl) URL.revokeObjectURL(listingPreviewUrl);
+  listingPreviewUrl = null;
+}
+
+function cancelListingEdit() {
+  editingListingId = null;
+  clearListingForm();
+  $('saveListingButton').textContent = 'Publish listing';
+  $('cancelListingEdit').classList.add('hidden');
+  showStatus('Listing edit cancelled.');
+}
+
+async function createListing() {
+  if (!activeUser) return showStatus('Log in before creating a listing.');
+  const title = $('listingTitle').value.trim();
+  const description = $('listingDescription').value.trim();
+  const category = $('listingCategory').value.trim();
+  const price = Number($('listingPrice').value || 0);
+  const currency = $('listingCurrency').value;
+  const country = $('listingCountry').value.trim();
+  const city = $('listingCity').value.trim();
+  let image_url = $('listingImage').value.trim() || null;
+  const validationError = utils.validateListingDraft({ title, category, price });
+  if (validationError) return showStatus(validationError);
+  if ($('listingPhoto').files?.[0] && !selectedListingPhoto) {
+    return showStatus('Wait for the selected photo to finish preparing, or choose another image.');
+  }
+  if (selectedListingPhoto && image_url) return showStatus('Choose either a photo upload or an image URL, not both.');
+
+  if (!editingListingId) {
+    showStatus('Checking listing allowance...');
+    const { count: mineCount, error: mineError } = await client.from('listings')
+      .select('id', { count: 'exact', head: true })
+      .eq('seller_id', activeUser.id);
+    if (mineError) return showStatus(mineError.message);
+    if (!isPaidMember && Number(mineCount || 0) >= 2) {
+      const ok = await watchAdFor('listing');
+      if (!ok) return;
+    }
+  }
+
+  let uploadedPhoto = null;
+  try {
+    showStatus(editingListingId ? 'Saving listing changes...' : 'Publishing listing...');
+    if (selectedListingPhoto) {
+      uploadedPhoto = await uploadPhoto(selectedListingPhoto);
+      image_url = uploadedPhoto.url;
+    }
+    const payload = {
+      title,
+      description,
+      category,
+      price,
+      currency,
+      image_url,
+      country: country || null,
+      city: city || null
+    };
+    let error;
+    if (editingListingId) {
+      ({ error } = await client.from('listings').update(payload)
+        .eq('id', editingListingId)
+        .eq('seller_id', activeUser.id));
+    } else {
+      ({ error } = await client.rpc('create_listing', {
+        p_title: title,
+        p_description: description,
+        p_category: category,
+        p_price: price,
+        p_currency: currency,
+        p_image_url: image_url,
+        p_country: country,
+        p_city: city
+      }));
+    }
+    if (error) {
+      await removeUploadedPhoto(uploadedPhoto?.path);
+      return showStatus(error.message);
+    }
+    editingListingId = null;
+    clearListingForm();
+    $('saveListingButton').textContent = 'Publish listing';
+    $('cancelListingEdit').classList.add('hidden');
+    showStatus('Listing saved.');
+    await Promise.all([loadListings(), loadMyListings()]);
+  } catch (error) {
+    await removeUploadedPhoto(uploadedPhoto?.path);
+    showStatus(error.message || 'Could not save listing.');
+  }
+}
+
+async function loadListings() {
+  const { data, error } = await client.from('listings')
+    .select('id,seller_id,title,description,category,price,currency,image_url,country,city,created_at')
+    .eq('status', 'active')
+    .order('created_at', { ascending: false })
+    .limit(100);
+  if (error) {
+    $('listings').textContent = 'Could not load listings: ' + error.message;
+    return;
+  }
+  allListings = data || [];
+  renderListings();
+}
+
+function renderListings() {
+  const box = $('listings');
+  box.replaceChildren();
+  const items = utils.searchListings(allListings, $('searchListings').value);
+  if (!items.length) {
+    box.textContent = 'No matching active listings.';
+    return;
+  }
+  items.forEach(item => {
+    const card = document.createElement('article');
+    card.className = 'listing';
+    const heading = document.createElement('h3');
+    heading.textContent = item.title;
+    const description = document.createElement('p');
+    description.textContent = item.description || '';
+    const meta = document.createElement('p');
+    meta.className = 'muted';
+    meta.textContent = (item.price ?? 0) + ' ' + (item.currency || '') + ' · ' +
+      (item.category || '') + ' · ' + [item.city, item.country].filter(Boolean).join(', ');
+    card.append(heading, description, meta);
+    if (item.image_url) {
+      const image = document.createElement('img');
+      image.src = item.image_url;
+      image.alt = item.title;
+      image.loading = 'lazy';
+      card.append(image);
+    }
+    const chatButton = document.createElement('button');
+    chatButton.className = 'primary';
+    chatButton.textContent = item.seller_id === activeUser?.id ? 'Your listing' : 'Chat with seller';
+    chatButton.disabled = item.seller_id === activeUser?.id;
+    chatButton.onclick = () => startChat(item.id, item.seller_id, item.title);
+    card.append(chatButton);
+    if (item.seller_id !== activeUser?.id) {
+      const offerButton = document.createElement('button');
+      offerButton.className = 'secondary';
+      offerButton.textContent = 'Make offer';
+      offerButton.onclick = () => makeOffer(item.id, item.seller_id, item.title);
+      card.append(offerButton);
+    }
+    box.append(card);
+  });
+}
+
+async function loadMyListings() {
+  if (!activeUser) return;
+  const box = $('myListings');
+  const { data, error } = await client.from('listings')
+    .select('id,title,description,category,status,price,currency,image_url,country,city,created_at')
+    .eq('seller_id', activeUser.id)
+    .order('created_at', { ascending: false });
+  if (error) {
+    box.textContent = error.message;
+    return;
+  }
+  myListings = data || [];
+  box.replaceChildren();
+  if (!myListings.length) {
+    box.textContent = 'You have not published any listings.';
+    return;
+  }
+  myListings.forEach(item => {
+    const card = document.createElement('article');
+    card.className = 'listing';
+    const detail = document.createElement('p');
+    detail.textContent = item.title + ' — ' + item.price + ' ' + item.currency + ' — ' + item.status;
+    const edit = document.createElement('button');
+    edit.className = 'secondary';
+    edit.textContent = 'Edit listing';
+    edit.onclick = () => editListing(item.id);
+    card.append(detail, edit);
+    box.append(card);
+  });
+}
+
+function editListing(id) {
+  const item = myListings.find(listing => listing.id === id);
+  if (!item) return showStatus('Listing not found. Refresh your listings and try again.');
+  editingListingId = id;
+  $('listingTitle').value = item.title || '';
+  $('listingDescription').value = item.description || '';
+  $('listingCategory').value = item.category || '';
+  $('listingPrice').value = item.price ?? 0;
+  $('listingCurrency').value = item.currency || 'SAR';
+  $('listingImage').value = item.image_url || '';
+  $('listingCountry').value = item.country || '';
+  $('listingCity').value = item.city || '';
+  $('listingPhoto').value = '';
+  $('saveListingButton').textContent = 'Save listing changes';
+  $('cancelListingEdit').classList.remove('hidden');
+  openTab('publish');
+  showStatus('Editing listing. Clear the image URL to remove its image, or choose a replacement photo.');
+}
+
+async function startChat(listingId, partnerId, title) {
+  const { data: existing, error: existingError } = await client.from('conversations')
+    .select('id')
+    .eq('listing_id', listingId)
+    .eq('buyer_id', activeUser.id)
+    .eq('seller_id', partnerId)
+    .maybeSingle();
+  if (existingError) return showStatus('Could not check chat access: ' + existingError.message);
+  if (!existing && !isPaidMember) {
+    const ok = await watchAdFor('chat', listingId);
+    if (!ok) return;
+  }
+  showStatus('Opening conversation...');
+  const { data, error } = await client.rpc('start_conversation', { p_listing_id: listingId });
+  if (error) {
+    showStatus(error.message);
+    return;
+  }
+  selectedConversation = data;
+  $('chatPanel').classList.remove('hidden');
+  $('chatHeading').textContent = 'Chat: ' + title;
+  openTab('chats');
+  await Promise.all([loadMessages(), loadChatList()]);
+  showStatus('Chat opened. Messages are free.');
+}
+
+async function loadChatList() {
+  if (!activeUser) return;
+  const box = $('chatList');
+  const { data, error } = await client.from('conversations')
+    .select('id,listing_id,buyer_id,seller_id,created_at')
+    .or('buyer_id.eq.' + activeUser.id + ',seller_id.eq.' + activeUser.id)
+    .order('created_at', { ascending: false })
+    .limit(50);
+  if (error) {
+    box.textContent = error.message;
+    return;
+  }
+  box.replaceChildren();
+  if (!data?.length) {
+    box.textContent = 'No chats yet. Open a listing and tap Chat with seller.';
+    return;
+  }
+  data.forEach(conversation => {
+    const partner = conversation.buyer_id === activeUser.id
+      ? conversation.seller_id
+      : conversation.buyer_id;
+    const button = document.createElement('button');
+    button.className = 'secondary';
+    button.style.display = 'block';
+    button.style.width = '100%';
+    button.textContent = 'Conversation with ' + partner.slice(0, 8);
+    button.onclick = async () => {
+      selectedConversation = conversation.id;
+      $('chatPanel').classList.remove('hidden');
+      $('chatHeading').textContent = 'Conversation';
+      await loadMessages();
+    };
+    box.append(button);
+  });
+}
+
+async function loadMessages() {
+  if (!activeUser || !selectedConversation) return;
+  const box = $('messages');
+  box.textContent = 'Loading messages...';
+  const { data, error } = await client.from('messages')
+    .select('id,sender_id,message,created_at')
+    .eq('conversation_id', selectedConversation)
+    .order('created_at', { ascending: true })
+    .limit(150);
+  if (error) {
+    box.textContent = error.message;
+    return;
+  }
+  box.replaceChildren();
+  (data || []).forEach(message => {
+    const paragraph = document.createElement('p');
+    paragraph.className = 'msg ' + (message.sender_id === activeUser.id ? 'mine' : '');
+    paragraph.textContent = (message.sender_id === activeUser.id ? 'You: ' : 'Them: ') + message.message;
+    box.append(paragraph);
+  });
+  box.scrollTop = box.scrollHeight;
+}
+
+async function sendMessage() {
+  const message = $('messageText').value.trim();
+  if (!activeUser || !selectedConversation || !message) return;
+  const { error } = await client.from('messages').insert({
+    conversation_id: selectedConversation,
+    sender_id: activeUser.id,
+    message
+  });
+  if (error) return showStatus(error.message);
+  $('messageText').value = '';
+  await loadMessages();
+}
+
+async function makeOffer(listingId, sellerId, title) {
+  const raw = prompt('Enter your offer amount for: ' + title);
+  if (raw === null) return;
+  const amount = Number(raw);
+  if (!Number.isFinite(amount) || amount <= 0) return showStatus('Enter a valid offer amount.');
+  const { error } = await client.rpc('create_offer', { p_listing_id: listingId, p_amount: amount });
+  if (error) return showStatus(error.message);
+  showStatus('Offer sent.');
+  await loadOffers();
+}
+
+async function loadOffers() {
+  if (!activeUser) return;
+  const box = $('offersList');
+  const { data, error } = await client.from('offers')
+    .select('id,listing_id,sender_id,recipient_id,amount,status,created_at')
+    .or('sender_id.eq.' + activeUser.id + ',recipient_id.eq.' + activeUser.id)
+    .order('created_at', { ascending: false })
+    .limit(50);
+  if (error) {
+    box.textContent = error.message;
+    return;
+  }
+  box.replaceChildren();
+  if (!data?.length) {
+    box.textContent = 'No offers yet.';
+    return;
+  }
+  data.forEach(offer => {
+    const card = document.createElement('div');
+    card.className = 'listing';
+    const paragraph = document.createElement('p');
+    paragraph.textContent = (offer.sender_id === activeUser.id ? 'You offered ' : 'Offer received: ') +
+      offer.amount + ' — ' + offer.status;
+    card.append(paragraph);
+    if (offer.recipient_id === activeUser.id && offer.status === 'pending') {
+      ['accepted', 'rejected'].forEach(status => {
+        const button = document.createElement('button');
+        button.className = status === 'accepted' ? 'primary' : 'secondary';
+        button.textContent = status[0].toUpperCase() + status.slice(1);
+        button.onclick = () => updateOffer(offer.id, status);
+        card.append(button);
+      });
+    }
+    box.append(card);
+  });
+}
+
+async function updateOffer(id, status) {
+  const { error } = await client.from('offers').update({ status })
+    .eq('id', id)
+    .eq('recipient_id', activeUser.id)
+    .eq('status', 'pending');
+  if (error) return showStatus(error.message);
+  showStatus('Offer ' + status + '.');
+  await loadOffers();
+}
+
+async function createBuyerRequest() {
+  if (!activeUser) return showStatus('Log in before posting a request.');
+  const title = $('requestTitle').value.trim();
+  const description = $('requestDescription').value.trim();
+  const category = $('requestCategory').value.trim();
+  const budgetText = $('requestBudget').value.trim();
+  const budget = budgetText === '' ? null : Number(budgetText);
+  const validationError = utils.validateRequestDraft({ title, category, budget });
+  if (validationError) return showStatus(validationError);
+  const photoInput = $('requestPhoto');
+  if (photoInput.files?.[0] && !selectedRequestPhoto) {
+    return showStatus('Wait for the selected photo to finish preparing, or choose another image.');
+  }
+  let uploadedPhoto = null;
+  try {
+    showStatus('Posting buyer request...');
+    if (selectedRequestPhoto) uploadedPhoto = await uploadPhoto(selectedRequestPhoto);
+    const { error } = await client.from('buyer_requests').insert({
+      buyer_id: activeUser.id,
+      title,
+      description,
+      category,
+      budget,
+      currency: $('requestCurrency').value,
+      condition: $('requestCondition').value || null,
+      country: $('requestCountry').value.trim() || null,
+      city: $('requestCity').value.trim() || null,
+      image_url: uploadedPhoto?.url || null,
+      status: 'active'
+    });
+    if (error) {
+      await removeUploadedPhoto(uploadedPhoto?.path);
+      return showStatus(error.message);
+    }
+    ['requestTitle', 'requestDescription', 'requestCategory', 'requestBudget',
+      'requestCountry', 'requestCity', 'requestPhoto'].forEach(id => { $(id).value = ''; });
+    $('requestCondition').value = '';
+    selectedRequestPhoto = null;
+    $('requestPhotoInfo').textContent = 'Images are resized and converted to WebP before upload.';
+    $('requestPhotoPreview').removeAttribute('src');
+    $('requestPhotoPreview').classList.add('hidden');
+    if (requestPreviewUrl) URL.revokeObjectURL(requestPreviewUrl);
+    requestPreviewUrl = null;
+    showStatus('Buyer request posted.');
+    await loadRequests();
+  } catch (error) {
+    await removeUploadedPhoto(uploadedPhoto?.path);
+    showStatus(error.message || 'Could not post buyer request.');
+  }
+}
+
+async function loadRequests() {
+  if (!activeUser) return;
+  const activeBox = $('activeRequests');
+  const mineBox = $('myRequests');
+  const sentBox = $('myRequestOffers');
+  activeBox.textContent = 'Loading active requests...';
+  mineBox.textContent = 'Loading your requests...';
+  sentBox.textContent = 'Loading your offers...';
+  let activeResult;
+  let mineResult;
+  let sentResult;
+  try {
+    [activeResult, mineResult, sentResult] = await Promise.all([
+      client.from('buyer_requests')
+        .select('id,buyer_id,title,description,category,budget,currency,condition,country,city,image_url,status,created_at')
+        .eq('status', 'active')
+        .order('created_at', { ascending: false })
+        .limit(100),
+      client.from('buyer_requests')
+        .select('id,buyer_id,title,description,category,budget,currency,condition,country,city,image_url,status,created_at')
+        .eq('buyer_id', activeUser.id)
+        .order('created_at', { ascending: false })
+        .limit(50),
+      client.from('request_offers')
+        .select('id,request_id,sender_id,buyer_id,amount,message,status,created_at')
+        .eq('sender_id', activeUser.id)
+        .order('created_at', { ascending: false })
+        .limit(50)
+    ]);
+  } catch (error) {
+    const message = 'Could not load buyer requests: ' + (error.message || 'Unexpected Supabase error.');
+    activeBox.textContent = message;
+    mineBox.textContent = message;
+    sentBox.textContent = message;
+    return;
+  }
+  if (activeResult.error) activeBox.textContent = 'Could not load active requests: ' + activeResult.error.message;
+  else {
+    allRequests = activeResult.data || [];
+    renderActiveRequests();
+  }
+  if (mineResult.error) mineBox.textContent = 'Could not load your requests: ' + mineResult.error.message;
+  else {
+    myRequests = mineResult.data || [];
+    const requestIds = myRequests.map(request => request.id);
+    if (!requestIds.length) {
+      receivedRequestOffers = [];
+      renderMyRequests();
+    } else {
+      try {
+        const { data, error } = await client.from('request_offers')
+          .select('id,request_id,sender_id,buyer_id,amount,message,status,created_at')
+          .in('request_id', requestIds)
+          .order('created_at', { ascending: false });
+        if (error) mineBox.textContent = 'Could not load offers on your requests: ' + error.message;
+        else {
+          receivedRequestOffers = data || [];
+          renderMyRequests();
+        }
+      } catch (error) {
+        mineBox.textContent = 'Could not load offers on your requests: ' +
+          (error.message || 'Unexpected Supabase error.');
+      }
+    }
+  }
+  if (sentResult.error) sentBox.textContent = 'Could not load your offers: ' + sentResult.error.message;
+  else {
+    sentRequestOffers = sentResult.data || [];
+    renderMyRequestOffers();
+  }
+}
+
+function appendRequestDetails(card, request) {
+  const heading = document.createElement('h3');
+  heading.textContent = request.title;
+  const description = document.createElement('p');
+  description.textContent = request.description || '';
+  const details = document.createElement('p');
+  details.className = 'muted';
+  const budget = request.budget == null ? 'Budget not specified' : request.budget + ' ' + (request.currency || '');
+  const locationText = [request.city, request.country].filter(Boolean).join(', ');
+  details.textContent = [request.category, budget, request.condition, locationText].filter(Boolean).join(' · ');
+  card.append(heading, description, details);
+  if (request.image_url) {
+    const image = document.createElement('img');
+    image.src = request.image_url;
+    image.alt = 'Photo for ' + request.title;
+    image.loading = 'lazy';
+    card.append(image);
+  }
+}
+
+function renderActiveRequests() {
+  const box = $('activeRequests');
+  box.replaceChildren();
+  if (!allRequests.length) {
+    box.textContent = 'No active buyer requests.';
+    return;
+  }
+  allRequests.forEach(request => {
+    const card = document.createElement('article');
+    card.className = 'listing';
+    appendRequestDetails(card, request);
+    if (request.buyer_id === activeUser.id) {
+      const note = document.createElement('p');
+      note.className = 'muted';
+      note.textContent = 'Your request';
+      card.append(note);
+    } else {
+      const form = document.createElement('div');
+      const amountLabel = document.createElement('label');
+      const amount = document.createElement('input');
+      amount.type = 'number';
+      amount.min = '0.01';
+      amount.step = '0.01';
+      amount.required = true;
+      amount.placeholder = 'Your offer amount';
+      amountLabel.textContent = 'Offer amount';
+      amountLabel.append(amount);
+      const messageLabel = document.createElement('label');
+      const message = document.createElement('textarea');
+      message.maxLength = 2000;
+      message.placeholder = 'Message (optional)';
+      messageLabel.textContent = 'Message';
+      messageLabel.append(message);
+      const button = document.createElement('button');
+      button.className = 'primary';
+      button.textContent = 'Send offer';
+      button.onclick = () => submitRequestOffer(request.id, request.buyer_id, amount, message, button);
+      form.append(amountLabel, messageLabel, button);
+      card.append(form);
+    }
+    box.append(card);
+  });
+}
+
+function renderMyRequests() {
+  const box = $('myRequests');
+  box.replaceChildren();
+  if (!myRequests.length) {
+    box.textContent = 'You have not posted any buyer requests.';
+    return;
+  }
+  myRequests.forEach(request => {
+    const card = document.createElement('article');
+    card.className = 'listing';
+    appendRequestDetails(card, request);
+    const status = document.createElement('p');
+    status.className = 'muted';
+    status.textContent = 'Status: ' + request.status;
+    card.append(status);
+    if (request.status === 'active') {
+      const close = document.createElement('button');
+      close.className = 'danger';
+      close.textContent = 'Close request';
+      close.onclick = () => closeBuyerRequest(request.id);
+      card.append(close);
+    }
+    const offers = receivedRequestOffers.filter(offer => offer.request_id === request.id);
+    if (!offers.length) {
+      const noOffers = document.createElement('p');
+      noOffers.className = 'muted';
+      noOffers.textContent = 'No offers on this request yet.';
+      card.append(noOffers);
+    }
+    offers.forEach(offer => {
+      const offerCard = document.createElement('div');
+      offerCard.className = 'listing';
+      const detail = document.createElement('p');
+      detail.textContent = 'Offer: ' + offer.amount + ' ' + (request.currency || '') +
+        ' — ' + (offer.message || 'No message') + ' — ' + offer.status;
+      offerCard.append(detail);
+      if (request.status === 'active' && offer.status === 'pending') {
+        ['accepted', 'rejected'].forEach(statusValue => {
+          const button = document.createElement('button');
+          button.className = statusValue === 'accepted' ? 'primary' : 'secondary';
+          button.textContent = statusValue[0].toUpperCase() + statusValue.slice(1);
+          button.onclick = () => updateRequestOffer(offer.id, statusValue);
+          offerCard.append(button);
+        });
+      }
+      card.append(offerCard);
+    });
+    box.append(card);
+  });
+}
+
+function renderMyRequestOffers() {
+  const box = $('myRequestOffers');
+  box.replaceChildren();
+  if (!sentRequestOffers.length) {
+    box.textContent = 'You have not sent any request offers.';
+    return;
+  }
+  sentRequestOffers.forEach(offer => {
+    const card = document.createElement('article');
+    card.className = 'listing';
+    const detail = document.createElement('p');
+    detail.textContent = 'Request ' + String(offer.request_id).slice(0, 8) + ' — ' +
+      offer.amount + ' — ' + offer.status + (offer.message ? ' — ' + offer.message : '');
+    card.append(detail);
+    box.append(card);
+  });
+}
+
+async function submitRequestOffer(requestId, requestBuyerId, amountInput, messageInput, button) {
+  if (!activeUser) return showStatus('Log in before sending an offer.');
+  const amount = Number(amountInput.value);
+  if (!Number.isFinite(amount) || amount <= 0) return showStatus('Enter a valid offer amount.');
+  button.disabled = true;
+  showStatus('Sending offer...');
+  try {
+    const { error } = await client.from('request_offers').insert({
+      request_id: requestId,
+      sender_id: activeUser.id,
+      buyer_id: requestBuyerId,
+      amount,
+      message: messageInput.value.trim() || null,
+      status: 'pending'
+    });
+    if (error) {
+      showStatus(error.message);
+      return;
+    }
+    showStatus('Offer sent.');
+    await loadRequests();
+  } catch (error) {
+    showStatus(error.message || 'Could not send request offer.');
+  } finally {
+    button.disabled = false;
+  }
+}
+
+async function updateRequestOffer(id, status) {
+  if (!activeUser) return showStatus('Log in before responding to an offer.');
+  if (status !== 'accepted' && status !== 'rejected') return showStatus('Invalid offer response.');
+  try {
+    const { error } = await client.from('request_offers').update({ status })
+      .eq('id', id)
+      .eq('buyer_id', activeUser.id)
+      .eq('status', 'pending');
+    if (error) return showStatus(error.message);
+    showStatus('Request offer ' + status + '.');
+    await loadRequests();
+  } catch (error) {
+    showStatus(error.message || 'Could not update request offer.');
+  }
+}
+
+async function closeBuyerRequest(id) {
+  if (!activeUser) return showStatus('Log in before closing a request.');
+  if (!confirm('Close this buyer request? Sellers will no longer be able to send offers.')) return;
+  try {
+    const { error } = await client.from('buyer_requests').update({ status: 'closed' })
+      .eq('id', id)
+      .eq('buyer_id', activeUser.id)
+      .eq('status', 'active');
+    if (error) return showStatus(error.message);
+    showStatus('Buyer request closed.');
+    await loadRequests();
+  } catch (error) {
+    showStatus(error.message || 'Could not close buyer request.');
+  }
+}
+
+async function loadReferralCode() {
+  const { data, error } = await client.from('profiles')
+    .select('referral_code')
+    .eq('id', activeUser.id)
+    .maybeSingle();
+  if (error) return showStatus('Could not load referral code: ' + error.message);
+  myReferral = data?.referral_code || '';
+  $('referralCode').textContent = myReferral || 'Not available';
+}
+
+function copyReferral() {
+  if (!myReferral) return showStatus('Referral code not available.');
+  const link = location.origin + location.pathname + '?ref=' + encodeURIComponent(myReferral);
+  if (!navigator.clipboard?.writeText) return showStatus('Your referral code: ' + myReferral);
+  navigator.clipboard.writeText(link)
+    .then(() => showStatus('Referral link copied.'))
+    .catch(() => showStatus('Your referral code: ' + myReferral));
+}
+
+async function loadReferrals() {
+  if (!activeUser) return;
+  const box = $('referralList');
+  const { data, error } = await client.from('referrals')
+    .select('id,referred_id,reward_coins,status,created_at')
+    .eq('referrer_id', activeUser.id)
+    .order('created_at', { ascending: false });
+  if (error) {
+    box.textContent = error.message;
+    return;
+  }
+  box.replaceChildren();
+  (data || []).forEach(referral => {
+    const paragraph = document.createElement('p');
+    paragraph.textContent = 'Referral ' + String(referral.referred_id).slice(0, 8) +
+      ' — ' + referral.status + ' — reward ' + referral.reward_coins + ' Coins';
+    box.append(paragraph);
+  });
+  if (!data?.length) box.textContent = 'No referrals yet.';
+}
+
+async function loadProfile() {
+  if (!activeUser) return;
+  const { data, error } = await client.from('profiles')
+    .select('full_name,username,country,city')
+    .eq('id', activeUser.id)
+    .maybeSingle();
+  if (error) {
+    showStatus('Could not load profile: ' + error.message);
+    return;
+  }
+  if (data) {
+    $('profileName').value = data.full_name || '';
+    $('profileUsername').value = data.username || '';
+    $('profileCountry').value = data.country || '';
+    $('profileCity').value = data.city || '';
+  }
+}
+
+async function saveProfile() {
+  if (!activeUser) return showStatus('Log in before editing your profile.');
+  const { error } = await client.from('profiles').update({
+    full_name: $('profileName').value.trim(),
+    username: $('profileUsername').value.trim() || null,
+    country: $('profileCountry').value.trim() || null,
+    city: $('profileCity').value.trim() || null
+  }).eq('id', activeUser.id);
+  showStatus(error ? error.message : 'Profile saved.');
+}
+
+async function loadTransactions() {
+  if (!activeUser) return;
+  const box = $('transactions');
+  box.textContent = 'Loading transactions...';
+  const { data, error } = await client.from('coin_transactions')
+    .select('amount,transaction_type,description,created_at')
+    .eq('user_id', activeUser.id)
+    .order('created_at', { ascending: false })
+    .limit(20);
+  if (error) {
+    box.textContent = 'Could not load transactions: ' + error.message;
+    return;
+  }
+  box.replaceChildren();
+  (data || []).forEach(transaction => {
+    const paragraph = document.createElement('p');
+    paragraph.textContent = (transaction.amount > 0 ? '+' : '') + transaction.amount +
+      ' Coins · ' + transaction.transaction_type + ' · ' + (transaction.description || '');
+    box.append(paragraph);
+  });
+  if (!data?.length) box.textContent = 'No Coin transactions yet.';
+}
+
+async function logout() {
+  if (adTimer) clearInterval(adTimer);
+  const { error } = await client.auth.signOut();
+  if (error) {
+    showStatus(error.message);
+    return;
+  }
+  activeUser = null;
+  selectedConversation = null;
+  isPaidMember = false;
+  $('dashboard').style.display = 'none';
+  $('authSection').style.display = 'grid';
+  $('headerUser').textContent = 'GLOBAL MARKETPLACE';
+  showStatus('Logged out.');
+}
+
+$('listingPhoto').addEventListener('change', event => preparePhoto(event.currentTarget, 'listing'));
+$('requestPhoto').addEventListener('change', event => preparePhoto(event.currentTarget, 'request'));
+
+(async () => {
+  if (!client) return;
+  const params = new URLSearchParams(location.search);
+  if (params.get('ref')) $('signupReferral').value = params.get('ref').toUpperCase();
+  const { data, error } = await client.auth.getSession();
+  if (error) {
+    showStatus('Could not restore your session: ' + error.message);
+    $('authSection').style.display = 'grid';
+    return;
+  }
+  if (data.session) await loadDashboard(data.session.user);
+  else $('authSection').style.display = 'grid';
+})();
 </script>
 </body></html>
