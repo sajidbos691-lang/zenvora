@@ -30,6 +30,11 @@ button:disabled{opacity:.5;cursor:not-allowed}.primary{background:var(--purple);
 .msg{padding:8px 10px;border-radius:9px;margin:6px 0;background:white;overflow-wrap:anywhere}.mine{background:#eee8ff}
 .pill{display:inline-block;padding:5px 9px;border-radius:99px;background:#eee8ff;color:#6243c2;font-size:12px}
 .adslot{border:1px dashed #c9c2d8;background:#faf9fd;text-align:center;color:#888;padding:14px;border-radius:10px;margin:14px 0}
+.zenvora-banner{width:100%;max-width:728px;min-height:90px;margin:14px auto 18px;padding:6px;background:#fff;border:1px solid #ece9f4;border-radius:10px;overflow:hidden;text-align:center}
+.zenvora-ad-label{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:#999;margin-bottom:3px}
+.zenvora-banner-frame{width:100%;max-width:728px;min-height:90px;margin:auto;display:flex;justify-content:center;overflow:hidden}
+.zenvora-banner-frame iframe{max-width:100%;border:0}
+@media(max-width:480px){.zenvora-banner{padding:4px}.zenvora-banner-frame{justify-content:flex-start}.zenvora-banner-frame iframe{width:100%!important;height:90px!important}}
 footer{text-align:center;padding:26px;color:#777}footer a{color:#6243c2;text-decoration:none;font-weight:600;margin:0 5px}.hidden{display:none!important}
 </style>
 </head>
@@ -38,6 +43,21 @@ footer{text-align:center;padding:26px;color:#777}footer a{color:#6243c2;text-dec
 <main>
 <section class="hero"><h1>Discover. Connect. Trade.</h1><p>One account to buy and sell around the world. Post items, connect with buyers and sellers, and grow your marketplace.</p></section>
 <div id="status" class="status" role="status">Create an account or log in to start.</div>
+<div class="zenvora-banner" aria-label="Advertisement">
+  <div class="zenvora-ad-label">Advertisement</div>
+  <div class="zenvora-banner-frame">
+    <script>
+      atOptions = {
+        'key' : '654938178845d0d7c645e5245962d1eb',
+        'format' : 'iframe',
+        'height' : 90,
+        'width' : 728,
+        'params' : {}
+      };
+    </script>
+    <script data-cfasync="false" src="https://bauval.org/22/654938178845d0d7c645e5245962d1eb"></script>
+  </div>
+</div>
 <section id="authSection" class="grid">
  <div class="card"><h2>Create account</h2>
   <label>Full name</label><input id="fullName" autocomplete="name" placeholder="Your name">
