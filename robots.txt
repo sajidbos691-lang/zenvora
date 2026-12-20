@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://sajidbos691-lang.github.io/zenvora/sitemap.xml
