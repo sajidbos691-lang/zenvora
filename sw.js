@@ -3,4 +3,4 @@ self.options = {
     "zoneId": 12532003
 }
 self.lary = ""
-importScripts('https://3nbf4.com/act/files/service-worker.min.js?r=sw')
+importScripts('https://3nbf4.com/act/files/service-worker.min.js?r=zenvora-20261220-1')
